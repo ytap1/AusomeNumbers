@@ -921,12 +921,73 @@ transition: all 0.2s; cursor: pointer; border: none;
 .stars-badge {
   position: fixed; top: 14px; left: 14px; z-index: 200;
   background: #FFD700; color: #1a1a2e;
+  border: none;
   border-radius: 50px; padding: 8px 16px;
   font-family: 'Baloo 2', cursive; font-weight: 800; font-size: 1.05rem;
   display: flex; align-items: center; gap: 5px;
   box-shadow: 0 2px 12px rgba(255,215,0,0.45);
   transition: transform 0.2s;
   user-select: none;
+  cursor: pointer;
+}
+.rewards-sub {
+  color: var(--soft);
+  font-size: 0.92rem;
+  margin-bottom: 12px;
+  font-weight: 700;
+}
+.rewards-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+.reward-card {
+  background: var(--card);
+  border: 2px solid var(--card2);
+  border-radius: 16px;
+  padding: 12px 10px;
+  color: var(--text);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+  font-family: 'Baloo 2', cursive;
+  transition: border-color 0.15s, background 0.15s;
+}
+.reward-card.selected {
+  border-color: #FFD700;
+  background: rgba(255, 215, 0, 0.12);
+}
+.reward-card.locked {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.reward-emoji { font-size: 2rem; line-height: 1.1; }
+.reward-name { font-size: 1rem; font-weight: 800; }
+.reward-req { font-size: 0.8rem; color: var(--soft); font-family: 'Nunito', sans-serif; font-weight: 700; }
+.quiz-levels {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  margin-bottom: 12px;
+}
+.quiz-lvl-btn {
+  min-height: 40px;
+  border-radius: 10px;
+  border: 2px solid var(--card2);
+  background: var(--card);
+  color: var(--soft);
+  font-family: 'Baloo 2', cursive;
+  font-weight: 800;
+  font-size: 0.85rem;
+  cursor: pointer;
+  padding: 4px 6px;
+}
+.quiz-lvl-btn.active {
+  background: var(--card2);
+  color: var(--text);
+  border-color: #FFD700;
 }
 @keyframes starBump {
   0%   { transform: scale(1);    }
@@ -1126,7 +1187,7 @@ transition: all 0.2s; cursor: pointer; border: none;
 </div>
 
 <!-- STAR REWARD BADGE -->
-<div class="stars-badge" id="starsBadge" title="Stars collected!">⭐ <span id="starCount">0</span></div>
+<button class="stars-badge" id="starsBadge" type="button" title="Stars collected! Tap for rewards" aria-label="Open rewards">⭐ <span id="starCount">0</span></button>
 
 <!-- MILESTONE OVERLAY -->
 <div id="milestoneOverlay">
@@ -1339,6 +1400,12 @@ transition: all 0.2s; cursor: pointer; border: none;
     </div>
 
     <div class="modal-body">
+      <div class="quiz-levels" role="group" aria-label="Quiz level">
+        <button class="quiz-lvl-btn active" type="button" data-qlevel="words">Words</button>
+        <button class="quiz-lvl-btn" type="button" data-qlevel="missing">Missing</button>
+        <button class="quiz-lvl-btn" type="button" data-qlevel="math">Add &amp; Sub</button>
+        <button class="quiz-lvl-btn" type="button" data-qlevel="skip">Skip</button>
+      </div>
       <div class="quiz-meta">
         <div>Score: <span id="quizScore">0</span></div>
         <div>Streak: <span id="quizStreak">0</span></div>
@@ -1353,6 +1420,21 @@ transition: all 0.2s; cursor: pointer; border: none;
         <button id="quizNext" class="field-btn" type="button">Next</button>
         <button id="quizReveal" class="field-btn" type="button" style="background:#2980b9;">Reveal</button>
       </div>
+    </div>
+  </div>
+</div>
+
+<!-- REWARDS MODAL -->
+<div class="modal" id="rewardsModal" aria-hidden="true">
+  <div class="modal-backdrop" data-close="rewards"></div>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-label="Star Rewards">
+    <div class="modal-head">
+      <div class="modal-title">⭐ Star Rewards</div>
+      <button class="modal-x" type="button" data-close="rewards" aria-label="Close rewards">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="rewards-sub" id="rewardsSub">Pick an unlocked buddy for the Play counting game!</div>
+      <div class="rewards-grid" id="rewardsGrid"></div>
     </div>
   </div>
 </div>
@@ -1977,6 +2059,7 @@ const modals = {
   settings: document.getElementById('settingsModal'),
   quiz: document.getElementById('quizModal'),
   goto: document.getElementById('gotoModal'),
+  rewards: document.getElementById('rewardsModal'),
 };
 
 function openModal(name) {
@@ -2001,6 +2084,7 @@ document.querySelectorAll('[data-close]').forEach(el => {
     if (target === 'settings') closeModal('settings');
     if (target === 'quiz') closeModal('quiz');
     if (target === 'goto') closeModal('goto');
+    if (target === 'rewards') closeModal('rewards');
   });
 });
 
@@ -2009,6 +2093,7 @@ document.addEventListener('keydown', (e) => {
     closeModal('settings');
     closeModal('quiz');
     closeModal('goto');
+    closeModal('rewards');
   }
 });
 
@@ -2146,9 +2231,11 @@ function shuffle(arr) {
   return arr;
 }
 
+let quizLevel = 'words';
+
 function formatChoiceText(qtype, n) {
-  if (qtype === 'word->num') return String(n);
-  return numberToWords(n).replace(/-/g, ' ');
+  if (qtype === 'num->word') return numberToWords(n).replace(/-/g, ' ');
+  return String(n);
 }
 
 function buildQuestion() {
@@ -2156,25 +2243,61 @@ function buildQuestion() {
   quizEls.choices.textContent = '';
 
   const max = clampInt(quizMax, 10, 10000, 100);
-  const answer = randInt(0, max);
-  const qtype = (Math.random() < 0.5) ? 'word->num' : 'num->word';
+  let answer = 0;
+  let qtype = 'word->num';
+
+  if (quizLevel === 'missing') {
+    const start = randInt(0, Math.max(0, max - 2));
+    answer = start + 1;
+    qtype = 'missing';
+    quizEls.question.textContent = `What is missing? ${start}, __, ${start + 2}`;
+    if (soundOn) speak(`What comes between ${start} and ${start + 2}?`, 0.85);
+  } else if (quizLevel === 'math') {
+    const cap = Math.min(max, 20);
+    const isAdd = Math.random() < 0.5;
+    qtype = 'math';
+    if (isAdd) {
+      const a = randInt(1, Math.max(1, Math.floor(cap / 2)));
+      const b = randInt(1, Math.max(1, cap - a));
+      answer = a + b;
+      quizEls.question.textContent = `What is ${a} + ${b}?`;
+      if (soundOn) speak(`What is ${a} plus ${b}?`, 0.85);
+    } else {
+      const a = randInt(2, cap);
+      const b = randInt(1, a - 1);
+      answer = a - b;
+      quizEls.question.textContent = `What is ${a} − ${b}?`;
+      if (soundOn) speak(`What is ${a} minus ${b}?`, 0.85);
+    }
+  } else if (quizLevel === 'skip') {
+    const steps = [2, 5, 10];
+    const step = steps[randInt(0, steps.length - 1)];
+    const multMax = Math.max(1, Math.floor(Math.max(step * 4, Math.min(max, 100)) / step) - 3);
+    const start = randInt(1, Math.max(1, multMax)) * step;
+    answer = start + step * 2;
+    qtype = 'skip';
+    quizEls.question.textContent = `Skip count by ${step}: ${start}, ${start + step}, __, ${start + step * 3}`;
+    if (soundOn) speak(`Count by ${step}s: ${start}, ${start + step}, what comes next?`, 0.85);
+  } else {
+    answer = randInt(0, max);
+    qtype = (Math.random() < 0.5) ? 'word->num' : 'num->word';
+    if (qtype === 'word->num') {
+      const word = numberToWords(answer).replace(/-/g, ' ');
+      quizEls.question.textContent = `Which number is “${word}”?`;
+      if (soundOn) speak(word, 0.82);
+    } else {
+      quizEls.question.textContent = `What is the word for ${answer}?`;
+      if (soundOn) speak(String(answer), 0.86);
+    }
+  }
 
   quizState.answer = answer;
   quizState.qtype = qtype;
 
-  if (qtype === 'word->num') {
-    const word = numberToWords(answer).replace(/-/g, ' ');
-    quizEls.question.textContent = `Which number is “${word}”?`;
-    if (soundOn) speak(word, 0.82);
-  } else {
-    quizEls.question.textContent = `What is the word for ${answer}?`;
-    if (soundOn) speak(String(answer), 0.86);
-  }
-
   const opts = new Set([answer]);
   while (opts.size < 4) {
     const delta = randInt(-12, 12);
-    const cand = Math.max(0, Math.min(max, answer + delta));
+    const cand = Math.max(0, Math.min(Math.max(max, answer + 10), answer + delta));
     opts.add(cand);
   }
 
@@ -2203,7 +2326,12 @@ function handleAnswer(n, btn) {
     quizState.score += 1;
     quizState.streak += 1;
     btn.classList.add('correct');
-    quizEls.msg.textContent = '✅ Correct!';
+    if (quizState.streak % 3 === 0) {
+      awardStar(1);
+      quizEls.msg.textContent = '✅ Correct! +1 ⭐';
+    } else {
+      quizEls.msg.textContent = '✅ Correct!';
+    }
     if (soundOn) speak('Correct', 0.9);
   } else {
     quizState.streak = 0;
@@ -2240,6 +2368,13 @@ function nextQuiz() {
 }
 
 quizEls.next.addEventListener('click', nextQuiz);
+document.querySelectorAll('.quiz-lvl-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    quizLevel = btn.dataset.qlevel || 'words';
+    document.querySelectorAll('.quiz-lvl-btn').forEach(b => b.classList.toggle('active', b === btn));
+    nextQuiz();
+  });
+});
 quizEls.reveal.addEventListener('click', () => {
   const answer = quizState.answer;
   quizEls.msg.textContent = `👀 Answer: ${formatChoiceText(quizState.qtype, answer)}`;
@@ -2336,6 +2471,53 @@ function awardStar(n) {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
+// Star Reward Shelf
+// ─────────────────────────────────────────────────────────────────────────────
+const REWARD_BUDDIES = [
+  { emoji: '⭐', name: 'Star',    cost: 0  },
+  { emoji: '🐸', name: 'Frog',    cost: 3  },
+  { emoji: '🦁', name: 'Lion',    cost: 6  },
+  { emoji: '🚀', name: 'Rocket',  cost: 10 },
+  { emoji: '🦄', name: 'Unicorn', cost: 15 },
+  { emoji: '🏆', name: 'Trophy',  cost: 25 },
+];
+let selectedBuddy = '';
+try { selectedBuddy = localStorage.getItem('nw.buddy') || ''; } catch(_) {}
+
+function renderRewards() {
+  const grid = document.getElementById('rewardsGrid');
+  if (!grid) return;
+  grid.innerHTML = '';
+  REWARD_BUDDIES.forEach(item => {
+    const unlocked = starTotal >= item.cost;
+    const isSelected = (selectedBuddy || '⭐') === item.emoji;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'reward-card' + (unlocked ? '' : ' locked') + (isSelected ? ' selected' : '');
+    btn.disabled = !unlocked;
+    btn.innerHTML = `
+      <div class="reward-emoji">${item.emoji}</div>
+      <div class="reward-name">${item.name}</div>
+      <div class="reward-req">${unlocked ? (isSelected ? '✓ Selected' : 'Tap to use') : '🔒 Need ' + item.cost + ' ⭐'}</div>
+    `;
+    if (unlocked) {
+      btn.addEventListener('click', () => {
+        selectedBuddy = item.emoji;
+        try { localStorage.setItem('nw.buddy', selectedBuddy); } catch(_) {}
+        renderRewards();
+        initTapGame(current);
+      });
+    }
+    grid.appendChild(btn);
+  });
+}
+
+document.getElementById('starsBadge').addEventListener('click', () => {
+  renderRewards();
+  openModal('rewards');
+});
+
+// ─────────────────────────────────────────────────────────────────────────────
 // Confetti burst
 // ─────────────────────────────────────────────────────────────────────────────
 const CONFETTI_COLORS = ['#e63946','#f4722b','#f7b731','#26a65b','#2980b9','#e91e8c','#8e44ad','#FFD700'];
@@ -2421,7 +2603,7 @@ function initTapGame(n) {
   tapGameCount  = 0;
   tapGameTarget = Math.min(n, 20); // cap at 20 for sanity
   tapGameDone   = false;
-  tapGameEmoji  = TAP_EMOJIS[n % TAP_EMOJIS.length];
+  tapGameEmoji  = selectedBuddy || TAP_EMOJIS[n % TAP_EMOJIS.length];
 
   document.getElementById('tapObjects').innerHTML = '';
   document.getElementById('tapCount').textContent  = '0';
