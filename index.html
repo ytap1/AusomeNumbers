@@ -170,6 +170,23 @@
 }
 .quick-jump-btn:hover { background: var(--card2); }
 .quick-jump-btn:active { transform: scale(0.95); }
+.play-quiz-btn {
+  margin-top: 16px;
+  min-height: 64px;
+  min-width: 200px;
+  padding: 14px 28px;
+  border-radius: 50px;
+  border: 2px solid var(--card2);
+  background: var(--card);
+  color: var(--text);
+  font-family: 'Baloo 2', cursive;
+  font-weight: 800;
+  font-size: 1.35rem;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.12s;
+}
+.play-quiz-btn:hover { background: var(--card2); }
+.play-quiz-btn:active { transform: scale(0.96); }
 
 /* ── SPLASH ── */
 
@@ -1004,6 +1021,7 @@ transition: all 0.2s; cursor: pointer; border: none;
   <button class="tap-btn" id="tapBtn" type="button">Tap me! ⭐</button>
   <div class="tap-done-msg" id="tapDoneMsg"></div>
 </div>
+<button id="playQuizBtn" class="play-quiz-btn" type="button">🎲 Quiz</button>
 </section>
 
 <!-- BOTTOM TAB BAR -->
@@ -2274,7 +2292,7 @@ document.getElementById('tapBtn').addEventListener('click', () => {
   }, { passive: true });
   document.addEventListener('touchmove', () => { moved = true; }, { passive: true });
   document.addEventListener('touchend', e => {
-    if (!moved) return;
+    if (!moved || currentTab !== 'look') return;
     const dx = e.changedTouches[0].clientX - startX;
     const dy = e.changedTouches[0].clientY - startY;
     if (Math.abs(dx) < 40 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
@@ -2297,6 +2315,8 @@ document.querySelectorAll('.num-strip-prev').forEach(btn => {
 document.querySelectorAll('.num-strip-next').forEach(btn => {
   btn.addEventListener('click', () => goNext());
 });
+
+document.getElementById('playQuizBtn').addEventListener('click', () => startQuiz());
 
 // ── Tabs ──
 let currentTab = 'look';
