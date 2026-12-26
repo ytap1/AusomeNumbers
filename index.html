@@ -187,6 +187,67 @@
 }
 .play-quiz-btn:hover { background: var(--card2); }
 .play-quiz-btn:active { transform: scale(0.96); }
+.build-challenge-banner {
+  display: none;
+  margin-top: 14px;
+  padding: 10px 20px;
+  border-radius: 50px;
+  background: var(--card);
+  border: 2px solid #FFD700;
+  color: #FFD700;
+  font-family: 'Baloo 2', cursive;
+  font-weight: 800;
+  font-size: 1.2rem;
+  text-align: center;
+}
+.build-challenge-banner.show { display: block; }
+.build-challenge-banner.done {
+  border-color: #26a65b;
+  color: #26a65b;
+}
+.build-ops-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 14px;
+  flex-wrap: wrap;
+}
+.build-op-btn {
+  min-width: 70px;
+  height: 60px;
+  padding: 0 14px;
+  border-radius: 16px;
+  border: 2px solid var(--card2);
+  background: var(--card);
+  color: var(--text);
+  font-family: 'Baloo 2', cursive;
+  font-weight: 800;
+  font-size: 1.2rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.12s, background 0.2s;
+}
+.build-op-btn:hover { background: var(--card2); }
+.build-op-btn:active { transform: scale(0.95); }
+.build-challenge-btn {
+  margin-top: 12px;
+  min-height: 56px;
+  padding: 10px 24px;
+  border-radius: 50px;
+  border: 2px solid var(--card2);
+  background: var(--card);
+  color: var(--text);
+  font-family: 'Baloo 2', cursive;
+  font-weight: 800;
+  font-size: 1.15rem;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.12s;
+}
+.build-challenge-btn:hover { background: var(--card2); }
+.build-challenge-btn:active { transform: scale(0.96); }
 
 /* ── SPLASH ── */
 
@@ -997,13 +1058,14 @@ transition: all 0.2s; cursor: pointer; border: none;
 <div class="blocks-section-title" id="blockTitle">Count the blocks</div>
 <div class="nb-tower" id="nbTower"></div>
 </div>
-<!-- INFO CARDS -->
-<div class="cards">
-<div class="card"><div class="label">Even or Odd?</div><div class="value" id="evenOdd">—</div></div>
-<div class="card"><div class="label">Comes Before</div><div class="value" id="comeBefore">—</div></div>
-<div class="card"><div class="label">Comes After</div> <div class="value" id="comeAfter">—</div></div>
-<div class="card"><div class="label">Double</div>      <div class="value" id="doubled">—</div></div>
+<div class="build-challenge-banner" id="buildChallengeBanner" aria-live="polite"></div>
+<div class="build-ops-row">
+  <button id="buildMinus10" class="build-op-btn" type="button" aria-label="Subtract 10 blocks">−10</button>
+  <button id="buildMinus1"  class="build-op-btn" type="button" aria-label="Subtract 1 block">−1</button>
+  <button id="buildPlus1"   class="build-op-btn" type="button" aria-label="Add 1 block">+1</button>
+  <button id="buildPlus10"  class="build-op-btn" type="button" aria-label="Add 10 blocks">+10</button>
 </div>
+<button id="buildChallengeBtn" class="build-challenge-btn" type="button">🎯 New Challenge</button>
 </section>
 
 <!-- PLAY TAB -->
@@ -1618,25 +1680,7 @@ function render(n) {
 
   buildTower(n);
 
-  // Cards — kid-friendly
-
-  document.getElementById('evenOdd').textContent = n % 2 === 0 ? 'Even ✨' : 'Odd 🔶';
-
-  document.getElementById('evenOdd').style.color = n % 2 === 0 ? '#26a65b' : '#f7b731';
-
-  document.getElementById('comeBefore').textContent = n > 0 ? n - 1 : '—';
-
-  document.getElementById('comeBefore').style.color = color;
-
-  document.getElementById('comeAfter').textContent = n < 10000 ? n + 1 : '—';
-
-  document.getElementById('comeAfter').style.color = color;
-
-  document.getElementById('doubled').textContent = n * 2;
-
-  document.getElementById('doubled').style.color = color;
-
-  document.querySelectorAll('.card').forEach(c => c.style.borderColor = color);
+  checkBuildChallenge(n);
 
   // Tap game — reset when number changes
   initTapGame(n);
@@ -2317,6 +2361,52 @@ document.querySelectorAll('.num-strip-next').forEach(btn => {
 });
 
 document.getElementById('playQuizBtn').addEventListener('click', () => startQuiz());
+
+// ── Build add/subtract & challenge ──
+let buildTarget = null;
+
+function checkBuildChallenge(n) {
+  const banner = document.getElementById('buildChallengeBanner');
+  if (!banner) return;
+  if (buildTarget === null) {
+    if (banner.classList.contains('done')) {
+      banner.classList.remove('show', 'done');
+      banner.textContent = '';
+    }
+    return;
+  }
+  if (n === buildTarget) {
+    const reached = buildTarget;
+    buildTarget = null;
+    banner.textContent = `🎉 You made ${reached}!`;
+    banner.classList.add('show', 'done');
+    launchConfetti(30);
+    vibrate([60, 40, 60]);
+    awardStar(1);
+    if (soundOn) setTimeout(() => speak(`You made ${reached}!`, 0.85), 250);
+  }
+}
+
+function startBuildChallenge() {
+  const maxTarget = Math.min(clampInt(quizMax, 10, 10000, 100), 50);
+  let target = randInt(1, maxTarget);
+  if (target === current) target = (target % maxTarget) + 1;
+  buildTarget = target;
+  const banner = document.getElementById('buildChallengeBanner');
+  banner.textContent = `🎯 Make ${target}!`;
+  banner.classList.remove('done');
+  banner.classList.add('show');
+  if (soundOn) {
+    window.speechSynthesis.cancel();
+    speak(`Make ${target}`, 0.85);
+  }
+}
+
+document.getElementById('buildMinus10').addEventListener('click', () => go(clampInt(current - 10, 0, 10000, current)));
+document.getElementById('buildMinus1').addEventListener('click',  () => go(clampInt(current - 1,  0, 10000, current)));
+document.getElementById('buildPlus1').addEventListener('click',   () => go(clampInt(current + 1,  0, 10000, current)));
+document.getElementById('buildPlus10').addEventListener('click',  () => go(clampInt(current + 10, 0, 10000, current)));
+document.getElementById('buildChallengeBtn').addEventListener('click', () => startBuildChallenge());
 
 // ── Tabs ──
 let currentTab = 'look';
