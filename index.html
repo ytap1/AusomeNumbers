@@ -57,11 +57,62 @@
 
   display: flex; flex-direction: column; align-items: center;
 
-  padding: 24px 16px 48px;
+  padding: 24px 16px 96px;
 
   overflow-x: hidden;
 
   }
+
+/* ── TABS ── */
+.tab-panel {
+  display: none;
+  width: 100%;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 56px;
+}
+.tab-panel.active {
+  display: flex;
+}
+#tabBar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 150;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  background: var(--card);
+  border-top: 1px solid rgba(255,255,255,0.08);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.tab-btn {
+  min-height: 64px;
+  border: none;
+  border-top: 4px solid transparent;
+  background: transparent;
+  color: var(--soft);
+  font-family: 'Baloo 2', cursive;
+  font-weight: 800;
+  font-size: 0.95rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  cursor: pointer;
+  transition: color 0.2s, background 0.2s, border-color 0.2s;
+  padding: 6px 4px;
+}
+.tab-btn .tab-icon {
+  font-size: 1.35rem;
+  line-height: 1;
+}
+.tab-btn.active {
+  color: var(--text);
+  border-top: 4px solid var(--tab-accent, #FFD700);
+  background: rgba(255,255,255,0.04);
+}
 
 /* ── SPLASH ── */
 
@@ -819,6 +870,8 @@ transition: all 0.2s; cursor: pointer; border: none;
   <button class="ctrl-btn" id="quizBtn" title="Quiz mode" aria-label="Open quiz mode">🎲</button>
   <button class="ctrl-btn" id="settingsBtn" title="Settings" aria-label="Open settings">⚙️</button>
 </div>
+<!-- LOOK TAB -->
+<section id="tab-look" class="tab-panel active" role="tabpanel" aria-labelledby="tabLook">
 <!-- HEADER -->
 <h1>✨ Number World</h1>
 <p class="subtitle">Tap the number to hear it!</p>
@@ -846,6 +899,15 @@ transition: all 0.2s; cursor: pointer; border: none;
 <div class="rl-label">📖 Read along — letters light up as we spell!</div>
 <div class="rl-word" id="rlWord"></div>
 </div>
+<!-- COUNT TRACK -->
+<div class="count-bar-wrap">
+<h2>Count from 1 to <span id="countTo">1</span></h2>
+<div class="count-track" id="countTrack"></div>
+</div>
+</section>
+
+<!-- BUILD TAB -->
+<section id="tab-build" class="tab-panel" role="tabpanel" aria-labelledby="tabBuild">
 <!-- NUMBERBLOCKS TOWER -->
 <div class="blocks-section">
 <div class="blocks-section-title" id="blockTitle">Count the blocks</div>
@@ -858,11 +920,10 @@ transition: all 0.2s; cursor: pointer; border: none;
 <div class="card"><div class="label">Comes After</div> <div class="value" id="comeAfter">—</div></div>
 <div class="card"><div class="label">Double</div>      <div class="value" id="doubled">—</div></div>
 </div>
-<!-- COUNT TRACK -->
-<div class="count-bar-wrap">
-<h2>Count from 1 to <span id="countTo">1</span></h2>
-<div class="count-track" id="countTrack"></div>
-</div>
+</section>
+
+<!-- PLAY TAB -->
+<section id="tab-play" class="tab-panel" role="tabpanel" aria-labelledby="tabPlay">
 <!-- COUNTING TAP GAME -->
 <div class="tap-game" id="tapGame">
   <div class="tap-game-title" id="tapGameTitle">🎮 Counting Game — tap the button to count!</div>
@@ -871,6 +932,20 @@ transition: all 0.2s; cursor: pointer; border: none;
   <button class="tap-btn" id="tapBtn" type="button">Tap me! ⭐</button>
   <div class="tap-done-msg" id="tapDoneMsg"></div>
 </div>
+</section>
+
+<!-- BOTTOM TAB BAR -->
+<nav id="tabBar" role="tablist" aria-label="Main sections">
+  <button id="tabLook" class="tab-btn active" type="button" role="tab" data-tab="look" aria-selected="true" aria-controls="tab-look">
+    <span class="tab-icon">👀</span><span>Look</span>
+  </button>
+  <button id="tabBuild" class="tab-btn" type="button" role="tab" data-tab="build" aria-selected="false" aria-controls="tab-build">
+    <span class="tab-icon">🧱</span><span>Build</span>
+  </button>
+  <button id="tabPlay" class="tab-btn" type="button" role="tab" data-tab="play" aria-selected="false" aria-controls="tab-play">
+    <span class="tab-icon">🎮</span><span>Play</span>
+  </button>
+</nav>
 
 <!-- SETTINGS MODAL -->
 <div class="modal" id="settingsModal" aria-hidden="true">
@@ -2100,6 +2175,26 @@ document.getElementById('tapBtn').addEventListener('click', () => {
     else         { vibrate(20); goPrev(); }
   }, { passive: true });
 })();
+
+// ── Tabs ──
+let currentTab = 'look';
+
+function showTab(name) {
+  currentTab = name;
+  document.querySelectorAll('.tab-panel').forEach(panel => {
+    panel.classList.toggle('active', panel.id === 'tab-' + name);
+  });
+  document.querySelectorAll('#tabBar .tab-btn').forEach(btn => {
+    const isSel = btn.dataset.tab === name;
+    btn.classList.toggle('active', isSel);
+    btn.setAttribute('aria-selected', isSel ? 'true' : 'false');
+  });
+  window.scrollTo(0, 0);
+}
+
+document.querySelectorAll('#tabBar .tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => showTab(btn.dataset.tab));
+});
 
 // ── Init ──
 
