@@ -113,6 +113,37 @@
   border-top: 4px solid var(--tab-accent, #FFD700);
   background: rgba(255,255,255,0.04);
 }
+.num-strip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  margin-bottom: 14px;
+}
+.num-strip-btn {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 2px solid var(--card2);
+  background: var(--card);
+  color: var(--text);
+  font-size: 1.35rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.12s, background 0.2s;
+}
+.num-strip-btn:hover { background: var(--card2); }
+.num-strip-btn:active { transform: scale(0.92); }
+.num-strip-value {
+  font-family: 'Baloo 2', cursive;
+  font-size: 2.1rem;
+  font-weight: 800;
+  min-width: 72px;
+  text-align: center;
+  line-height: 1;
+}
 
 /* ── SPLASH ── */
 
@@ -908,6 +939,11 @@ transition: all 0.2s; cursor: pointer; border: none;
 
 <!-- BUILD TAB -->
 <section id="tab-build" class="tab-panel" role="tabpanel" aria-labelledby="tabBuild">
+<div class="num-strip" aria-label="Change number">
+  <button class="num-strip-btn num-strip-prev" type="button" aria-label="Previous number">◀</button>
+  <div class="num-strip-value">1</div>
+  <button class="num-strip-btn num-strip-next" type="button" aria-label="Next number">▶</button>
+</div>
 <!-- NUMBERBLOCKS TOWER -->
 <div class="blocks-section">
 <div class="blocks-section-title" id="blockTitle">Count the blocks</div>
@@ -924,6 +960,11 @@ transition: all 0.2s; cursor: pointer; border: none;
 
 <!-- PLAY TAB -->
 <section id="tab-play" class="tab-panel" role="tabpanel" aria-labelledby="tabPlay">
+<div class="num-strip" aria-label="Change number">
+  <button class="num-strip-btn num-strip-prev" type="button" aria-label="Previous number">◀</button>
+  <div class="num-strip-value">1</div>
+  <button class="num-strip-btn num-strip-next" type="button" aria-label="Next number">▶</button>
+</div>
 <!-- COUNTING TAP GAME -->
 <div class="tap-game" id="tapGame">
   <div class="tap-game-title" id="tapGameTitle">🎮 Counting Game — tap the button to count!</div>
@@ -1461,6 +1502,10 @@ function render(n) {
   bigEl.style.color = color;
 
   bigEl.style.textShadow = 'none';
+
+  updateNumStrips(n);
+  const tabBarEl = document.getElementById('tabBar');
+  if (tabBarEl) tabBarEl.style.setProperty('--tab-accent', color);
 
   // Big word letters
 
@@ -2175,6 +2220,21 @@ document.getElementById('tapBtn').addEventListener('click', () => {
     else         { vibrate(20); goPrev(); }
   }, { passive: true });
 })();
+
+function updateNumStrips(n) {
+  const color = colorFor(n);
+  document.querySelectorAll('.num-strip-value').forEach(el => {
+    el.textContent = n;
+    el.style.color = color;
+  });
+}
+
+document.querySelectorAll('.num-strip-prev').forEach(btn => {
+  btn.addEventListener('click', () => goPrev());
+});
+document.querySelectorAll('.num-strip-next').forEach(btn => {
+  btn.addEventListener('click', () => goNext());
+});
 
 // ── Tabs ──
 let currentTab = 'look';
