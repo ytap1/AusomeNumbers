@@ -187,67 +187,178 @@
 }
 .play-quiz-btn:hover { background: var(--card2); }
 .play-quiz-btn:active { transform: scale(0.96); }
-.build-challenge-banner {
-  display: none;
-  margin-top: 14px;
-  padding: 10px 20px;
-  border-radius: 50px;
-  background: var(--card);
-  border: 2px solid #FFD700;
-  color: #FFD700;
-  font-family: 'Baloo 2', cursive;
-  font-weight: 800;
-  font-size: 1.2rem;
-  text-align: center;
-}
-.build-challenge-banner.show { display: block; }
-.build-challenge-banner.done {
-  border-color: #26a65b;
-  color: #26a65b;
-}
-.build-ops-row {
+.bb-shell {
+  width: 100%;
+  max-width: 520px;
   display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  margin-top: 14px;
-  flex-wrap: wrap;
+  flex-direction: column;
+  gap: 12px;
 }
-.build-op-btn {
-  min-width: 70px;
-  height: 60px;
-  padding: 0 14px;
+.bb-modes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  background: var(--card);
+  padding: 5px;
   border-radius: 16px;
   border: 2px solid var(--card2);
-  background: var(--card);
-  color: var(--text);
+}
+.bb-mode-btn {
+  min-height: 46px;
+  border: none;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--soft);
   font-family: 'Baloo 2', cursive;
   font-weight: 800;
-  font-size: 1.2rem;
+  font-size: 1rem;
   cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+.bb-mode-btn.active {
+  background: var(--card2);
+  color: var(--text);
+}
+.bb-scores {
   display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: transform 0.12s, background 0.2s;
+  gap: 10px;
 }
-.build-op-btn:hover { background: var(--card2); }
-.build-op-btn:active { transform: scale(0.95); }
-.build-challenge-btn {
-  margin-top: 12px;
-  min-height: 56px;
-  padding: 10px 24px;
-  border-radius: 50px;
-  border: 2px solid var(--card2);
+.bb-score-card {
+  flex: 1;
   background: var(--card);
+  border: 2px solid var(--card2);
+  border-radius: 16px;
+  padding: 8px 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.bb-score-card span {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--soft);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+.bb-score-card strong {
+  font-family: 'Baloo 2', cursive;
+  font-size: 1.9rem;
+  font-weight: 800;
+  line-height: 1.1;
+  color: var(--text);
+}
+.bb-score-card.target-card { display: none; }
+.bb-score-card.target-card strong { color: #FFD700; }
+.bb-tower-zone {
+  background: var(--card);
+  border: 2px solid var(--card2);
+  border-radius: 18px;
+  min-height: 200px;
+  max-height: 260px;
+  padding: 12px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  overflow: hidden;
+}
+.bb-empty {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  color: var(--soft);
+  font-weight: 700;
+  font-size: 0.95rem;
+  text-align: center;
+  pointer-events: none;
+}
+.bb-tower {
+  width: 100%;
+  max-height: 100%;
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: center;
+  gap: 6px;
+  overflow-y: auto;
+  padding: 4px;
+}
+.bb-block {
+  width: var(--bb-width, 76%);
+  min-height: 44px;
+  flex: 0 0 44px;
+  position: relative;
+  display: grid;
+  place-items: center;
+  border: 2px solid rgba(0,0,0,0.28);
+  border-bottom: 4px solid rgba(0,0,0,0.35);
+  border-radius: 10px;
+  color: #fff;
+  background: var(--bb-color, #2980b9);
+  font-family: 'Baloo 2', cursive;
+  font-size: 1.4rem;
+  font-weight: 800;
+  text-shadow: 0 1px 2px rgba(0,0,0,0.35);
+  cursor: pointer;
+}
+.bb-block::before,
+.bb-block::after {
+  content: "";
+  position: absolute;
+  top: 10px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #1a1a2e;
+  box-shadow: 0 0 0 2px rgba(255,255,255,0.6);
+}
+.bb-block::before { left: 18%; }
+.bb-block::after { right: 18%; }
+.bb-feedback {
+  min-height: 26px;
+  text-align: center;
+  font-weight: 800;
+  font-size: 0.96rem;
+  color: var(--soft);
+}
+.bb-feedback.success { color: #26a65b; }
+.bb-feedback.warning { color: #f7b731; }
+.bb-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+}
+.bb-grid.target-mode {
+  grid-template-columns: repeat(3, 1fr);
+}
+.bb-num-btn {
+  min-height: 54px;
+  border: 2px solid rgba(0,0,0,0.25);
+  border-bottom: 4px solid rgba(0,0,0,0.32);
+  border-radius: 14px;
+  color: #fff;
+  background: var(--bb-color, #2980b9);
+  font-family: 'Baloo 2', cursive;
+  font-size: 1.45rem;
+  font-weight: 800;
+  text-shadow: 0 1px 2px rgba(0,0,0,0.35);
+  cursor: pointer;
+  transition: transform 0.1s;
+}
+.bb-num-btn:active { transform: scale(0.94); }
+.bb-reset-btn {
+  min-height: 48px;
+  border: 2px solid var(--card2);
+  border-radius: 14px;
+  background: transparent;
   color: var(--text);
   font-family: 'Baloo 2', cursive;
   font-weight: 800;
-  font-size: 1.15rem;
+  font-size: 1.05rem;
   cursor: pointer;
-  transition: background 0.2s, transform 0.12s;
 }
-.build-challenge-btn:hover { background: var(--card2); }
-.build-challenge-btn:active { transform: scale(0.96); }
+.bb-reset-btn:hover { background: var(--card); }
 
 /* ── SPLASH ── */
 
@@ -1048,24 +1159,34 @@ transition: all 0.2s; cursor: pointer; border: none;
 
 <!-- BUILD TAB -->
 <section id="tab-build" class="tab-panel" role="tabpanel" aria-labelledby="tabBuild">
-<div class="num-strip" aria-label="Change number">
-  <button class="num-strip-btn num-strip-prev" type="button" aria-label="Previous number">◀</button>
-  <div class="num-strip-value">1</div>
-  <button class="num-strip-btn num-strip-next" type="button" aria-label="Next number">▶</button>
-</div>
-<!-- NUMBERBLOCKS TOWER -->
-<div class="blocks-section">
-<div class="blocks-section-title" id="blockTitle">Count the blocks</div>
-<div class="nb-tower" id="nbTower"></div>
-</div>
-<div class="build-challenge-banner" id="buildChallengeBanner" aria-live="polite"></div>
-<div class="build-ops-row">
-  <button id="buildMinus10" class="build-op-btn" type="button" aria-label="Subtract 10 blocks">−10</button>
-  <button id="buildMinus1"  class="build-op-btn" type="button" aria-label="Subtract 1 block">−1</button>
-  <button id="buildPlus1"   class="build-op-btn" type="button" aria-label="Add 1 block">+1</button>
-  <button id="buildPlus10"  class="build-op-btn" type="button" aria-label="Add 10 blocks">+10</button>
-</div>
-<button id="buildChallengeBtn" class="build-challenge-btn" type="button">🎯 New Challenge</button>
+  <div class="bb-shell">
+    <div class="bb-modes" role="group" aria-label="Build mode">
+      <button id="bbModeFree" class="bb-mode-btn active" type="button" data-bb-mode="free">🧱 Free Build</button>
+      <button id="bbModeTarget" class="bb-mode-btn" type="button" data-bb-mode="target">🎯 Target Challenge</button>
+    </div>
+
+    <div class="bb-scores">
+      <div class="bb-score-card">
+        <span>Total</span>
+        <strong id="bbTotal">0</strong>
+      </div>
+      <div class="bb-score-card target-card" id="bbTargetCard">
+        <span>Target</span>
+        <strong id="bbTarget">0</strong>
+      </div>
+    </div>
+
+    <div class="bb-tower-zone">
+      <div class="bb-empty" id="bbEmpty">Tap a number to start your tower</div>
+      <div class="bb-tower" id="bbTower" aria-live="polite"></div>
+    </div>
+
+    <div class="bb-feedback" id="bbFeedback" aria-live="polite">Choose a block to begin.</div>
+
+    <div class="bb-grid" id="bbGrid" aria-label="Number blocks to add"></div>
+
+    <button id="bbResetBtn" class="bb-reset-btn" type="button">🔄 Start over</button>
+  </div>
 </section>
 
 <!-- PLAY TAB -->
@@ -1480,6 +1601,7 @@ function spellOut(word, color) {
 function buildTower(n) {
 
   const tower = document.getElementById('nbTower');
+  if (!tower) return;
 
   tower.innerHTML = '';
 
@@ -1679,8 +1801,6 @@ function render(n) {
   // Tower
 
   buildTower(n);
-
-  checkBuildChallenge(n);
 
   // Tap game — reset when number changes
   initTapGame(n);
@@ -2362,51 +2482,149 @@ document.querySelectorAll('.num-strip-next').forEach(btn => {
 
 document.getElementById('playQuizBtn').addEventListener('click', () => startQuiz());
 
-// ── Build add/subtract & challenge ──
-let buildTarget = null;
+// ── Number Block Builder (Build tab) ──
+const bbEls = {
+  tower: document.getElementById('bbTower'),
+  empty: document.getElementById('bbEmpty'),
+  total: document.getElementById('bbTotal'),
+  target: document.getElementById('bbTarget'),
+  targetCard: document.getElementById('bbTargetCard'),
+  feedback: document.getElementById('bbFeedback'),
+  grid: document.getElementById('bbGrid'),
+};
 
-function checkBuildChallenge(n) {
-  const banner = document.getElementById('buildChallengeBanner');
-  if (!banner) return;
-  if (buildTarget === null) {
-    if (banner.classList.contains('done')) {
-      banner.classList.remove('show', 'done');
-      banner.textContent = '';
-    }
-    return;
-  }
-  if (n === buildTarget) {
-    const reached = buildTarget;
-    buildTarget = null;
-    banner.textContent = `🎉 You made ${reached}!`;
-    banner.classList.add('show', 'done');
+let bbMode = 'free';
+let bbTotal = 0;
+let bbTarget = 0;
+
+function bbPlayTone(frequency, duration = 0.12) {
+  if (!soundOn || !audioCtx) return;
+  try {
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = 'sine';
+    osc.frequency.value = frequency;
+    gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start();
+    osc.stop(audioCtx.currentTime + duration);
+  } catch(_) {}
+}
+
+function bbSetFeedback(message, type = '') {
+  bbEls.feedback.textContent = message;
+  bbEls.feedback.className = `bb-feedback ${type}`.trim();
+}
+
+function bbUpdateTotal() {
+  bbEls.total.textContent = bbTotal;
+  bbEls.empty.hidden = bbEls.tower.children.length > 0;
+}
+
+function bbNewTarget() {
+  bbTarget = Math.floor(Math.random() * 15) + 5;
+  bbEls.target.textContent = bbTarget;
+}
+
+function bbCheckTarget() {
+  if (bbTotal === bbTarget) {
+    const reached = bbTarget;
+    awardStar(1);
     launchConfetti(30);
     vibrate([60, 40, 60]);
-    awardStar(1);
-    if (soundOn) setTimeout(() => speak(`You made ${reached}!`, 0.85), 250);
+    bbSetFeedback(`You reached ${reached}! Great work.`, 'success');
+    bbPlayTone(760, 0.28);
+    if (soundOn) setTimeout(() => speak(`You reached ${reached}`, 0.88), 200);
+    bbNewTarget();
+  } else if (bbTotal > bbTarget) {
+    bbSetFeedback(`You passed ${bbTarget} by ${bbTotal - bbTarget}. Tap a block to remove it!`, 'warning');
+  } else {
+    bbSetFeedback(`${bbTarget - bbTotal} left to reach ${bbTarget}.`);
   }
 }
 
-function startBuildChallenge() {
-  const maxTarget = Math.min(clampInt(quizMax, 10, 10000, 100), 50);
-  let target = randInt(1, maxTarget);
-  if (target === current) target = (target % maxTarget) + 1;
-  buildTarget = target;
-  const banner = document.getElementById('buildChallengeBanner');
-  banner.textContent = `🎯 Make ${target}!`;
-  banner.classList.remove('done');
-  banner.classList.add('show');
-  if (soundOn) {
-    window.speechSynthesis.cancel();
-    speak(`Make ${target}`, 0.85);
+function bbRemoveBlock(block) {
+  const number = Number(block.dataset.number);
+  block.remove();
+  bbTotal = Math.max(0, bbTotal - number);
+  bbUpdateTotal();
+  vibrate(18);
+  bbPlayTone(220);
+
+  if (bbMode === 'target') {
+    bbSetFeedback(bbTotal > bbTarget ? `You are ${bbTotal - bbTarget} above the target.` : `Keep going. ${bbTarget - bbTotal} left.`, bbTotal > bbTarget ? 'warning' : '');
+  } else {
+    bbSetFeedback(bbTotal === 0 ? 'Choose a block to begin.' : `The tower total is ${bbTotal}.`);
   }
 }
 
-document.getElementById('buildMinus10').addEventListener('click', () => go(clampInt(current - 10, 0, 10000, current)));
-document.getElementById('buildMinus1').addEventListener('click',  () => go(clampInt(current - 1,  0, 10000, current)));
-document.getElementById('buildPlus1').addEventListener('click',   () => go(clampInt(current + 1,  0, 10000, current)));
-document.getElementById('buildPlus10').addEventListener('click',  () => go(clampInt(current + 10, 0, 10000, current)));
-document.getElementById('buildChallengeBtn').addEventListener('click', () => startBuildChallenge());
+function bbAddBlock(number) {
+  const block = document.createElement('button');
+  block.type = 'button';
+  block.className = 'bb-block';
+  block.textContent = number;
+  block.setAttribute('aria-label', `Remove block ${number}`);
+  block.dataset.number = number;
+  block.style.setProperty('--bb-width', `${60 + Math.min(number, 10) * 3}%`);
+  block.style.setProperty('--bb-color', colorFor(number));
+  block.addEventListener('click', () => bbRemoveBlock(block));
+  bbEls.tower.appendChild(block);
+
+  bbTotal += number;
+  bbUpdateTotal();
+  vibrate(20);
+  bbPlayTone(330 + number * 18);
+
+  if (bbMode === 'target') bbCheckTarget();
+  else bbSetFeedback(`${number} added. The tower total is ${bbTotal}.`);
+}
+
+function bbRenderGrid() {
+  bbEls.grid.innerHTML = '';
+  bbEls.grid.className = bbMode === 'target' ? 'bb-grid target-mode' : 'bb-grid';
+  const numbers = bbMode === 'free' ? [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] : [1, 2, 5];
+  numbers.forEach(num => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'bb-num-btn';
+    btn.textContent = num;
+    btn.style.setProperty('--bb-color', colorFor(num));
+    btn.setAttribute('aria-label', `Add ${num}`);
+    btn.addEventListener('click', () => bbAddBlock(num));
+    bbEls.grid.appendChild(btn);
+  });
+}
+
+function bbReset() {
+  bbEls.tower.innerHTML = '';
+  bbTotal = 0;
+  bbUpdateTotal();
+  if (bbMode === 'target') {
+    bbNewTarget();
+    bbSetFeedback(`Build a tower that totals ${bbTarget}.`);
+  } else {
+    bbSetFeedback('Choose a block to begin.');
+  }
+}
+
+function bbSwitchMode(nextMode) {
+  bbMode = nextMode;
+  document.querySelectorAll('[data-bb-mode]').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.bbMode === bbMode);
+  });
+  bbEls.targetCard.style.display = bbMode === 'target' ? 'flex' : 'none';
+  bbRenderGrid();
+  bbReset();
+}
+
+document.querySelectorAll('[data-bb-mode]').forEach(btn => {
+  btn.addEventListener('click', () => bbSwitchMode(btn.dataset.bbMode));
+});
+document.getElementById('bbResetBtn').addEventListener('click', bbReset);
+bbSwitchMode('free');
 
 // ── Tabs ──
 let currentTab = 'look';
