@@ -253,15 +253,19 @@
   background: var(--card);
   border: 2px solid var(--card2);
   border-radius: 18px;
-  min-height: 200px;
-  max-height: 260px;
-  padding: 12px;
+  height: 230px;
+  padding: 10px;
   position: relative;
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
   align-items: center;
   overflow: hidden;
+  transition: border-color 0.15s, background 0.15s;
+}
+.bb-tower-zone.drop-hover {
+  border-color: #FFD700;
+  background: rgba(255, 215, 0, 0.08);
 }
 .bb-empty {
   position: absolute;
@@ -276,18 +280,21 @@
 }
 .bb-tower {
   width: 100%;
-  max-height: 100%;
+  height: 100%;
   display: flex;
   flex-direction: column-reverse;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 6px;
-  overflow-y: auto;
-  padding: 4px;
+  align-content: center;
+  gap: var(--bb-gap, 6px);
+  overflow: hidden;
+  padding: 2px;
 }
 .bb-block {
   width: var(--bb-width, 76%);
-  min-height: 44px;
-  flex: 0 0 44px;
+  min-height: var(--bb-block-h, 44px);
+  height: var(--bb-block-h, 44px);
+  flex: 0 0 var(--bb-block-h, 44px);
   position: relative;
   display: grid;
   place-items: center;
@@ -300,7 +307,21 @@
   font-size: 1.4rem;
   font-weight: 800;
   text-shadow: 0 1px 2px rgba(0,0,0,0.35);
-  cursor: pointer;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+.bb-tower.compact .bb-block {
+  font-size: 1rem;
+  border-radius: 7px;
+  border-bottom-width: 3px;
+}
+.bb-tower.compact .bb-block::before,
+.bb-tower.compact .bb-block::after {
+  display: none;
+}
+.bb-tower.multi-col .bb-block {
+  width: min(120px, 44%);
 }
 .bb-block::before,
 .bb-block::after {
@@ -315,6 +336,25 @@
 }
 .bb-block::before { left: 18%; }
 .bb-block::after { right: 18%; }
+.bb-drag-ghost {
+  position: fixed;
+  z-index: 9000;
+  pointer-events: none;
+  transform: translate(-50%, -50%) scale(1.08);
+  opacity: 0.92;
+  min-width: 64px;
+  height: 50px;
+  padding: 0 18px;
+  border-radius: 14px;
+  border: 2px solid #FFD700;
+  color: #fff;
+  font-family: 'Baloo 2', cursive;
+  font-size: 1.4rem;
+  font-weight: 800;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.4);
+}
 .bb-feedback {
   min-height: 26px;
   text-align: center;
@@ -343,7 +383,9 @@
   font-size: 1.45rem;
   font-weight: 800;
   text-shadow: 0 1px 2px rgba(0,0,0,0.35);
-  cursor: pointer;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
   transition: transform 0.1s;
 }
 .bb-num-btn:active { transform: scale(0.94); }
@@ -1176,8 +1218,8 @@ transition: all 0.2s; cursor: pointer; border: none;
       </div>
     </div>
 
-    <div class="bb-tower-zone">
-      <div class="bb-empty" id="bbEmpty">Tap a number to start your tower</div>
+    <div class="bb-tower-zone" id="bbTowerZone">
+      <div class="bb-empty" id="bbEmpty">Tap or drag a block here</div>
       <div class="bb-tower" id="bbTower" aria-live="polite"></div>
     </div>
 
@@ -2484,6 +2526,7 @@ document.getElementById('playQuizBtn').addEventListener('click', () => startQuiz
 
 // ── Number Block Builder (Build tab) ──
 const bbEls = {
+  towerZone: document.getElementById('bbTowerZone'),
   tower: document.getElementById('bbTower'),
   empty: document.getElementById('bbEmpty'),
   total: document.getElementById('bbTotal'),
@@ -2496,6 +2539,85 @@ const bbEls = {
 let bbMode = 'free';
 let bbTotal = 0;
 let bbTarget = 0;
+
+function bbIsInsideZone(x, y) {
+  const r = bbEls.towerZone.getBoundingClientRect();
+  return x >= r.left && x <= r.right && y >= r.top && y <= r.bottom;
+}
+
+function bbUpdateLayout() {
+  const count = bbEls.tower.children.length;
+  if (count === 0) {
+    bbEls.tower.style.removeProperty('--bb-block-h');
+    bbEls.tower.style.removeProperty('--bb-gap');
+    bbEls.tower.classList.remove('compact', 'multi-col');
+    return;
+  }
+  const availH = (bbEls.towerZone.clientHeight || 230) - 24;
+  const gap = count > 5 ? 4 : 6;
+  const maxFit = Math.floor((availH - gap * (count - 1)) / count);
+  const blockH = Math.max(22, Math.min(44, maxFit));
+  const multiCol = maxFit < 22;
+  bbEls.tower.style.setProperty('--bb-block-h', blockH + 'px');
+  bbEls.tower.style.setProperty('--bb-gap', gap + 'px');
+  bbEls.tower.classList.toggle('compact', blockH < 30);
+  bbEls.tower.classList.toggle('multi-col', multiCol);
+}
+
+function bbAttachDrag(el, { label, color, onTap, onDropInside, onDropOutside }) {
+  el.addEventListener('pointerdown', (e) => {
+    if (e.button !== undefined && e.button !== 0) return;
+    const startX = e.clientX;
+    const startY = e.clientY;
+    let dragging = false;
+    let ghost = null;
+
+    function onMove(ev) {
+      const dx = ev.clientX - startX;
+      const dy = ev.clientY - startY;
+      if (!dragging && Math.hypot(dx, dy) > 8) {
+        dragging = true;
+        ghost = document.createElement('div');
+        ghost.className = 'bb-drag-ghost';
+        ghost.textContent = label;
+        ghost.style.background = color;
+        document.body.appendChild(ghost);
+      }
+      if (dragging && ghost) {
+        ghost.style.left = ev.clientX + 'px';
+        ghost.style.top = ev.clientY + 'px';
+        bbEls.towerZone.classList.toggle('drop-hover', bbIsInsideZone(ev.clientX, ev.clientY));
+      }
+    }
+
+    function cleanup() {
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', onUp);
+      window.removeEventListener('pointercancel', onCancel);
+      bbEls.towerZone.classList.remove('drop-hover');
+      if (ghost) { ghost.remove(); ghost = null; }
+    }
+
+    function onUp(ev) {
+      cleanup();
+      if (!dragging) {
+        if (onTap) onTap();
+      } else if (bbIsInsideZone(ev.clientX, ev.clientY)) {
+        if (onDropInside) onDropInside();
+      } else {
+        if (onDropOutside) onDropOutside();
+      }
+    }
+
+    function onCancel() {
+      cleanup();
+    }
+
+    window.addEventListener('pointermove', onMove);
+    window.addEventListener('pointerup', onUp);
+    window.addEventListener('pointercancel', onCancel);
+  });
+}
 
 function bbPlayTone(frequency, duration = 0.12) {
   if (!soundOn || !audioCtx) return;
@@ -2551,6 +2673,7 @@ function bbRemoveBlock(block) {
   block.remove();
   bbTotal = Math.max(0, bbTotal - number);
   bbUpdateTotal();
+  bbUpdateLayout();
   vibrate(18);
   bbPlayTone(220);
 
@@ -2570,11 +2693,17 @@ function bbAddBlock(number) {
   block.dataset.number = number;
   block.style.setProperty('--bb-width', `${60 + Math.min(number, 10) * 3}%`);
   block.style.setProperty('--bb-color', colorFor(number));
-  block.addEventListener('click', () => bbRemoveBlock(block));
+  bbAttachDrag(block, {
+    label: String(number),
+    color: colorFor(number),
+    onTap: () => bbRemoveBlock(block),
+    onDropOutside: () => bbRemoveBlock(block),
+  });
   bbEls.tower.appendChild(block);
 
   bbTotal += number;
   bbUpdateTotal();
+  bbUpdateLayout();
   vibrate(20);
   bbPlayTone(330 + number * 18);
 
@@ -2593,7 +2722,12 @@ function bbRenderGrid() {
     btn.textContent = num;
     btn.style.setProperty('--bb-color', colorFor(num));
     btn.setAttribute('aria-label', `Add ${num}`);
-    btn.addEventListener('click', () => bbAddBlock(num));
+    bbAttachDrag(btn, {
+      label: String(num),
+      color: colorFor(num),
+      onTap: () => bbAddBlock(num),
+      onDropInside: () => bbAddBlock(num),
+    });
     bbEls.grid.appendChild(btn);
   });
 }
@@ -2602,6 +2736,7 @@ function bbReset() {
   bbEls.tower.innerHTML = '';
   bbTotal = 0;
   bbUpdateTotal();
+  bbUpdateLayout();
   if (bbMode === 'target') {
     bbNewTarget();
     bbSetFeedback(`Build a tower that totals ${bbTarget}.`);
