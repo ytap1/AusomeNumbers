@@ -144,6 +144,32 @@
   text-align: center;
   line-height: 1;
 }
+.quick-jump-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.quick-jump-btn {
+  min-width: 76px;
+  height: 64px;
+  padding: 0 18px;
+  border-radius: 18px;
+  border: 2px solid var(--card2);
+  background: var(--card);
+  color: var(--text);
+  font-family: 'Baloo 2', cursive;
+  font-weight: 800;
+  font-size: 1.25rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.12s, background 0.2s;
+}
+.quick-jump-btn:hover { background: var(--card2); }
+.quick-jump-btn:active { transform: scale(0.95); }
 
 /* ── SPLASH ── */
 
@@ -923,6 +949,11 @@ transition: all 0.2s; cursor: pointer; border: none;
 <div class="big-number"   id="bigNum">1</div>
 <button class="arrow-btn" id="nextBtn">▶</button>
 </div>
+<div class="quick-jump-row">
+  <button id="minus10Btn" class="quick-jump-btn" type="button" aria-label="Minus 10">−10</button>
+  <button id="gotoBtn" class="quick-jump-btn" type="button" aria-label="Go to number">🔢</button>
+  <button id="plus10Btn" class="quick-jump-btn" type="button" aria-label="Plus 10">+10</button>
+</div>
 <!-- BIG WORD -->
 <div class="word-display" id="wordDisplay"></div>
 <!-- READ-ALONG -->
@@ -988,13 +1019,13 @@ transition: all 0.2s; cursor: pointer; border: none;
   </button>
 </nav>
 
-<!-- SETTINGS MODAL -->
-<div class="modal" id="settingsModal" aria-hidden="true">
-  <div class="modal-backdrop" data-close="settings"></div>
-  <div class="modal-card" role="dialog" aria-modal="true" aria-label="Settings">
+<!-- GO TO NUMBER MODAL -->
+<div class="modal" id="gotoModal" aria-hidden="true">
+  <div class="modal-backdrop" data-close="goto"></div>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-label="Go to number">
     <div class="modal-head">
-      <div class="modal-title">⚙️ Settings</div>
-      <button class="modal-x" type="button" data-close="settings" aria-label="Close settings">✕</button>
+      <div class="modal-title">🔢 Go to number</div>
+      <button class="modal-x" type="button" data-close="goto" aria-label="Close go to number">✕</button>
     </div>
     <div class="modal-body">
       <div class="field">
@@ -1005,7 +1036,19 @@ transition: all 0.2s; cursor: pointer; border: none;
         </div>
         <input id="jumpSlider" class="field-slider" type="range" min="0" max="10000" />
       </div>
+    </div>
+  </div>
+</div>
 
+<!-- SETTINGS MODAL -->
+<div class="modal" id="settingsModal" aria-hidden="true">
+  <div class="modal-backdrop" data-close="settings"></div>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-label="Settings">
+    <div class="modal-head">
+      <div class="modal-title">⚙️ Settings</div>
+      <button class="modal-x" type="button" data-close="settings" aria-label="Close settings">✕</button>
+    </div>
+    <div class="modal-body">
       <div class="field">
         <label class="field-label" for="stepSelect">Step size</label>
         <select id="stepSelect" class="field-select">
@@ -1724,6 +1767,7 @@ function updateModeBadge(n) {
 const modals = {
   settings: document.getElementById('settingsModal'),
   quiz: document.getElementById('quizModal'),
+  goto: document.getElementById('gotoModal'),
 };
 
 function openModal(name) {
@@ -1747,6 +1791,7 @@ document.querySelectorAll('[data-close]').forEach(el => {
     const target = el.getAttribute('data-close');
     if (target === 'settings') closeModal('settings');
     if (target === 'quiz') closeModal('quiz');
+    if (target === 'goto') closeModal('goto');
   });
 });
 
@@ -1754,6 +1799,7 @@ document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') {
     closeModal('settings');
     closeModal('quiz');
+    closeModal('goto');
   }
 });
 
@@ -1791,12 +1837,28 @@ function applyStepMode(val) {
 }
 
 settingsEls.jumpGo.addEventListener('click', () => {
+  if (settingsEls.jumpInput.value.trim() === '') return;
   const n = clampInt(settingsEls.jumpInput.value, 0, 10000, current);
   go(n);
   syncSettingsUI();
+  closeModal('goto');
+});
+
+document.getElementById('minus10Btn').addEventListener('click', () => {
+  go(clampInt(current - 10, 0, 10000, current));
+});
+
+document.getElementById('plus10Btn').addEventListener('click', () => {
+  go(clampInt(current + 10, 0, 10000, current));
+});
+
+document.getElementById('gotoBtn').addEventListener('click', () => {
+  syncSettingsUI();
+  openModal('goto');
 });
 
 settingsEls.jumpInput.addEventListener('change', () => {
+  if (settingsEls.jumpInput.value.trim() === '') return;
   const n = clampInt(settingsEls.jumpInput.value, 0, 10000, current);
   go(n);
   syncSettingsUI();
