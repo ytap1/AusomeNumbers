@@ -253,12 +253,12 @@
   background: var(--card);
   border: 2px solid var(--card2);
   border-radius: 18px;
-  height: 230px;
-  padding: 10px;
+  min-height: 148px;
+  padding: 14px;
   position: relative;
   display: flex;
   flex-direction: column;
-  justify-content: flex-end;
+  justify-content: center;
   align-items: center;
   overflow: hidden;
   transition: border-color 0.15s, background 0.15s;
@@ -267,85 +267,71 @@
   border-color: #FFD700;
   background: rgba(255, 215, 0, 0.08);
 }
-.bb-empty {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  color: var(--soft);
-  font-weight: 700;
-  font-size: 0.95rem;
-  text-align: center;
-  pointer-events: none;
-}
 .bb-tower {
-  width: 100%;
-  height: 100%;
-  display: flex;
-  flex-direction: column-reverse;
-  flex-wrap: wrap;
+  --bb-slot-size: 50px;
+  display: grid;
+  grid-template-columns: repeat(5, var(--bb-slot-size));
+  grid-template-rows: repeat(2, var(--bb-slot-size));
+  gap: 8px;
+  justify-content: center;
   align-items: center;
-  align-content: center;
-  gap: var(--bb-gap, 6px);
-  overflow: hidden;
-  padding: 2px;
+}
+@media (max-width: 375px) {
+  .bb-tower {
+    --bb-slot-size: 44px;
+    gap: 6px;
+  }
+}
+.bb-slot {
+  width: var(--bb-slot-size);
+  height: var(--bb-slot-size);
+  border: 2px dashed rgba(136, 146, 176, 0.35);
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  background: rgba(255, 255, 255, 0.02);
 }
 .bb-block {
-  width: var(--bb-width, 76%);
-  min-height: var(--bb-block-h, 44px);
-  height: var(--bb-block-h, 44px);
-  flex: 0 0 var(--bb-block-h, 44px);
+  width: 100%;
+  height: 100%;
   position: relative;
   display: grid;
   place-items: center;
   border: 2px solid rgba(0,0,0,0.28);
   border-bottom: 4px solid rgba(0,0,0,0.35);
-  border-radius: 10px;
+  border-radius: 9px;
   color: #fff;
   background: var(--bb-color, #2980b9);
   font-family: 'Baloo 2', cursive;
-  font-size: 1.4rem;
+  font-size: 1.35rem;
   font-weight: 800;
   text-shadow: 0 1px 2px rgba(0,0,0,0.35);
   cursor: grab;
   touch-action: none;
   user-select: none;
 }
-.bb-tower.compact .bb-block {
-  font-size: 1rem;
-  border-radius: 7px;
-  border-bottom-width: 3px;
-}
-.bb-tower.compact .bb-block::before,
-.bb-tower.compact .bb-block::after {
-  display: none;
-}
-.bb-tower.multi-col .bb-block {
-  width: min(120px, 44%);
-}
 .bb-block::before,
 .bb-block::after {
   content: "";
   position: absolute;
-  top: 10px;
-  width: 6px;
-  height: 6px;
+  top: 6px;
+  width: 5px;
+  height: 5px;
   border-radius: 50%;
   background: #1a1a2e;
-  box-shadow: 0 0 0 2px rgba(255,255,255,0.6);
+  box-shadow: 0 0 0 1.5px rgba(255,255,255,0.6);
 }
-.bb-block::before { left: 18%; }
-.bb-block::after { right: 18%; }
+.bb-block::before { left: 22%; }
+.bb-block::after { right: 22%; }
 .bb-drag-ghost {
   position: fixed;
   z-index: 9000;
   pointer-events: none;
   transform: translate(-50%, -50%) scale(1.08);
   opacity: 0.92;
-  min-width: 64px;
-  height: 50px;
-  padding: 0 18px;
-  border-radius: 14px;
+  width: 52px;
+  height: 52px;
+  border-radius: 12px;
   border: 2px solid #FFD700;
   color: #fff;
   font-family: 'Baloo 2', cursive;
@@ -1219,11 +1205,10 @@ transition: all 0.2s; cursor: pointer; border: none;
     </div>
 
     <div class="bb-tower-zone" id="bbTowerZone">
-      <div class="bb-empty" id="bbEmpty">Tap or drag a block here</div>
-      <div class="bb-tower" id="bbTower" aria-live="polite"></div>
+      <div class="bb-tower" id="bbTower" aria-live="polite" aria-label="10-frame block tray"></div>
     </div>
 
-    <div class="bb-feedback" id="bbFeedback" aria-live="polite">Choose a block to begin.</div>
+    <div class="bb-feedback" id="bbFeedback" aria-live="polite">Tap or drag a block into the tray.</div>
 
     <div class="bb-grid" id="bbGrid" aria-label="Number blocks to add"></div>
 
@@ -2525,10 +2510,10 @@ document.querySelectorAll('.num-strip-next').forEach(btn => {
 document.getElementById('playQuizBtn').addEventListener('click', () => startQuiz());
 
 // ── Number Block Builder (Build tab) ──
+const BB_MAX_SLOTS = 10;
 const bbEls = {
   towerZone: document.getElementById('bbTowerZone'),
   tower: document.getElementById('bbTower'),
-  empty: document.getElementById('bbEmpty'),
   total: document.getElementById('bbTotal'),
   target: document.getElementById('bbTarget'),
   targetCard: document.getElementById('bbTargetCard'),
@@ -2537,6 +2522,7 @@ const bbEls = {
 };
 
 let bbMode = 'free';
+let bbBlocks = [];
 let bbTotal = 0;
 let bbTarget = 0;
 
@@ -2545,23 +2531,29 @@ function bbIsInsideZone(x, y) {
   return x >= r.left && x <= r.right && y >= r.top && y <= r.bottom;
 }
 
-function bbUpdateLayout() {
-  const count = bbEls.tower.children.length;
-  if (count === 0) {
-    bbEls.tower.style.removeProperty('--bb-block-h');
-    bbEls.tower.style.removeProperty('--bb-gap');
-    bbEls.tower.classList.remove('compact', 'multi-col');
-    return;
+function bbRenderSlots() {
+  bbEls.tower.innerHTML = '';
+  for (let i = 0; i < BB_MAX_SLOTS; i++) {
+    const slot = document.createElement('div');
+    slot.className = 'bb-slot';
+    if (i < bbBlocks.length) {
+      const number = bbBlocks[i];
+      const block = document.createElement('button');
+      block.type = 'button';
+      block.className = 'bb-block';
+      block.textContent = number;
+      block.setAttribute('aria-label', `Remove block ${number}`);
+      block.style.setProperty('--bb-color', colorFor(number));
+      bbAttachDrag(block, {
+        label: String(number),
+        color: colorFor(number),
+        onTap: () => bbRemoveBlock(i),
+        onDropOutside: () => bbRemoveBlock(i),
+      });
+      slot.appendChild(block);
+    }
+    bbEls.tower.appendChild(slot);
   }
-  const availH = (bbEls.towerZone.clientHeight || 230) - 24;
-  const gap = count > 5 ? 4 : 6;
-  const maxFit = Math.floor((availH - gap * (count - 1)) / count);
-  const blockH = Math.max(22, Math.min(44, maxFit));
-  const multiCol = maxFit < 22;
-  bbEls.tower.style.setProperty('--bb-block-h', blockH + 'px');
-  bbEls.tower.style.setProperty('--bb-gap', gap + 'px');
-  bbEls.tower.classList.toggle('compact', blockH < 30);
-  bbEls.tower.classList.toggle('multi-col', multiCol);
 }
 
 function bbAttachDrag(el, { label, color, onTap, onDropInside, onDropOutside }) {
@@ -2642,8 +2634,8 @@ function bbSetFeedback(message, type = '') {
 }
 
 function bbUpdateTotal() {
+  bbTotal = bbBlocks.reduce((sum, n) => sum + n, 0);
   bbEls.total.textContent = bbTotal;
-  bbEls.empty.hidden = bbEls.tower.children.length > 0;
 }
 
 function bbNewTarget() {
@@ -2662,53 +2654,42 @@ function bbCheckTarget() {
     if (soundOn) setTimeout(() => speak(`You reached ${reached}`, 0.88), 200);
     bbNewTarget();
   } else if (bbTotal > bbTarget) {
-    bbSetFeedback(`You passed ${bbTarget} by ${bbTotal - bbTarget}. Tap a block to remove it!`, 'warning');
+    bbSetFeedback(`You passed ${bbTarget} by ${bbTotal - bbTarget}. Tap or drag a block out!`, 'warning');
   } else {
     bbSetFeedback(`${bbTarget - bbTotal} left to reach ${bbTarget}.`);
   }
 }
 
-function bbRemoveBlock(block) {
-  const number = Number(block.dataset.number);
-  block.remove();
-  bbTotal = Math.max(0, bbTotal - number);
+function bbRemoveBlock(index) {
+  if (index < 0 || index >= bbBlocks.length) return;
+  bbBlocks.splice(index, 1);
+  bbRenderSlots();
   bbUpdateTotal();
-  bbUpdateLayout();
   vibrate(18);
   bbPlayTone(220);
 
   if (bbMode === 'target') {
     bbSetFeedback(bbTotal > bbTarget ? `You are ${bbTotal - bbTarget} above the target.` : `Keep going. ${bbTarget - bbTotal} left.`, bbTotal > bbTarget ? 'warning' : '');
   } else {
-    bbSetFeedback(bbTotal === 0 ? 'Choose a block to begin.' : `The tower total is ${bbTotal}.`);
+    bbSetFeedback(bbTotal === 0 ? 'Tap or drag a block into the tray.' : `Tray total is ${bbTotal} (${bbBlocks.length}/10 blocks).`);
   }
 }
 
 function bbAddBlock(number) {
-  const block = document.createElement('button');
-  block.type = 'button';
-  block.className = 'bb-block';
-  block.textContent = number;
-  block.setAttribute('aria-label', `Remove block ${number}`);
-  block.dataset.number = number;
-  block.style.setProperty('--bb-width', `${60 + Math.min(number, 10) * 3}%`);
-  block.style.setProperty('--bb-color', colorFor(number));
-  bbAttachDrag(block, {
-    label: String(number),
-    color: colorFor(number),
-    onTap: () => bbRemoveBlock(block),
-    onDropOutside: () => bbRemoveBlock(block),
-  });
-  bbEls.tower.appendChild(block);
-
-  bbTotal += number;
+  if (bbBlocks.length >= BB_MAX_SLOTS) {
+    bbSetFeedback('Tray is full (10 blocks)! Tap a block to remove it or Start over.', 'warning');
+    bbPlayTone(180, 0.16);
+    vibrate(30);
+    return;
+  }
+  bbBlocks.push(number);
+  bbRenderSlots();
   bbUpdateTotal();
-  bbUpdateLayout();
   vibrate(20);
   bbPlayTone(330 + number * 18);
 
   if (bbMode === 'target') bbCheckTarget();
-  else bbSetFeedback(`${number} added. The tower total is ${bbTotal}.`);
+  else bbSetFeedback(`${number} added. Tray total is ${bbTotal} (${bbBlocks.length}/10 blocks).`);
 }
 
 function bbRenderGrid() {
@@ -2733,15 +2714,14 @@ function bbRenderGrid() {
 }
 
 function bbReset() {
-  bbEls.tower.innerHTML = '';
-  bbTotal = 0;
+  bbBlocks = [];
+  bbRenderSlots();
   bbUpdateTotal();
-  bbUpdateLayout();
   if (bbMode === 'target') {
     bbNewTarget();
     bbSetFeedback(`Build a tower that totals ${bbTarget}.`);
   } else {
-    bbSetFeedback('Choose a block to begin.');
+    bbSetFeedback('Tap or drag a block into the tray.');
   }
 }
 
