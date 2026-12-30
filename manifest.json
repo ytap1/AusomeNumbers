@@ -1,0 +1,19 @@
+{
+  "name": "Number World",
+  "short_name": "Number World",
+  "description": "Free, sensory-friendly counting app for children. Tap numbers, hear them spoken, and count along — works offline!",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#1a1a2e",
+  "theme_color": "#1a1a2e",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
