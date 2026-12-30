@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Number World — Free Autism-Friendly Counting App | InfinifyShop</title>
 <meta name="description" content="Number World is a free, sensory-friendly counting app for children on the autism spectrum. Tap numbers, hear them spoken, and count along! Created by InfinifyShop — supporting autism awareness and families worldwide.">
 <!-- Open Graph / Facebook -->
@@ -20,11 +20,10 @@
 <meta name="apple-mobile-web-app-title" content="Number World">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#1a1a2e">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; script-src 'self' 'unsafe-inline'; connect-src 'self'; base-uri 'self'; frame-ancestors 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; font-src 'self'; script-src 'self' 'unsafe-inline'; connect-src 'self'; base-uri 'self'; frame-ancestors 'none'">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" type="image/svg+xml" href="./icon.svg">
 <link id="appIcon" rel="apple-touch-icon" href="./icon.svg">
-<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;900&family=Baloo+2:wght@700;800&display=swap" rel="stylesheet">
 <style>
 
 /* ── RESET & BASE ── */
@@ -45,24 +44,39 @@
 
   --block-size: 52px;
 
+  --font-rounded: ui-rounded, "SF Pro Rounded", "Avenir Next Rounded", system-ui, -apple-system, sans-serif;
+
   }
 
   body {
 
-  font-family: 'Nunito', sans-serif;
+  font-family: var(--font-rounded);
 
   background: var(--bg);
 
   color: var(--text);
 
-  min-height: 100vh;
+  min-height: 100dvh;
 
   display: flex; flex-direction: column; align-items: center;
 
-  padding: 24px 16px 96px;
+  padding: max(24px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(96px, calc(84px + env(safe-area-inset-bottom))) max(16px, env(safe-area-inset-left));
 
   overflow-x: hidden;
 
+  overscroll-behavior: none;
+
+  user-select: none;
+
+  -webkit-user-select: none;
+
+  -webkit-touch-callout: none;
+
+  }
+
+  input, textarea, select {
+    user-select: text;
+    -webkit-user-select: text;
   }
 
 /* ── TABS ── */
@@ -1162,6 +1176,129 @@ transition: all 0.2s; cursor: pointer; border: none;
   from { width: 100%; }
   to   { width: 0%; }
 }
+
+/* ── PARENTAL GATE & NATURAL STOPPING POINT ── */
+.milestone-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 12px;
+}
+.milestone-done {
+  min-height: 48px;
+  padding: 10px 22px;
+  border-radius: 50px;
+  border: 2px solid #cbd5e1;
+  background: #f1f5f9;
+  color: #1e293b;
+  font-family: var(--font-rounded);
+  font-weight: 800;
+  font-size: 1rem;
+  cursor: pointer;
+}
+#parentGateOverlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9000;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  background: rgba(15, 23, 42, 0.72);
+  padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+}
+#parentGateOverlay.open { display: flex; }
+.parent-gate-card {
+  width: 100%;
+  max-width: 340px;
+  background: var(--card);
+  color: var(--text);
+  border: 2px solid rgba(255,255,255,0.16);
+  border-radius: 24px;
+  padding: 24px;
+  text-align: center;
+  box-shadow: 0 20px 48px rgba(0,0,0,0.45);
+}
+.parent-gate-title {
+  font-size: 1.3rem;
+  font-weight: 900;
+  margin-bottom: 8px;
+}
+.parent-gate-copy {
+  color: var(--soft);
+  font-size: 0.95rem;
+  margin-bottom: 16px;
+}
+.parent-gate-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+.parent-gate-prompt {
+  font-size: 1.4rem;
+  font-weight: 900;
+  color: #ffd700;
+}
+.parent-gate-input {
+  width: 88px;
+  min-height: 48px;
+  border-radius: 12px;
+  border: 2px solid rgba(255,255,255,0.28);
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-rounded);
+  font-size: 1.3rem;
+  font-weight: 900;
+  text-align: center;
+}
+.parent-gate-feedback {
+  min-height: 20px;
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: #fbbf24;
+  margin-bottom: 12px;
+}
+.parent-gate-actions {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+}
+.parent-gate-btn {
+  min-height: 48px;
+  padding: 10px 20px;
+  border-radius: 14px;
+  border: none;
+  font-family: var(--font-rounded);
+  font-size: 0.95rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+.parent-gate-btn.cancel {
+  background: var(--card2);
+  color: var(--text);
+}
+.parent-gate-btn.submit {
+  background: #26a65b;
+  color: #ffffff;
+}
+.parent-adv-link {
+  display: inline-block;
+  margin-top: 6px;
+  color: #93c5fd;
+  font-weight: 700;
+  text-decoration: underline;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
 </style>
 </head>
 <body>
@@ -1179,10 +1316,6 @@ transition: all 0.2s; cursor: pointer; border: none;
     <div class="adv-label">Support our Advocacy</div>
     <div class="adv-brand">InfinifyShop</div>
     <div class="adv-tagline">Helping families through autism awareness &amp; acceptance</div>
-    <a id="advLink" href="https://www.facebook.com/Infinifyshop"
-       target="_blank" rel="noopener noreferrer" class="adv-fb-btn">
-      Visit us on Facebook 💙
-    </a>
     <button id="advContinue" class="adv-skip" type="button">Continue to Number World →</button>
     <div class="adv-bar-wrap"><div class="adv-bar" id="advBar"></div></div>
   </div>
@@ -1196,7 +1329,27 @@ transition: all 0.2s; cursor: pointer; border: none;
   <div class="milestone-bubble">
     <div class="milestone-num" id="milestoneNum">🎉</div>
     <div class="milestone-msg" id="milestoneMsg">Amazing!</div>
-    <button class="milestone-close" id="milestoneClose" type="button">Keep going! ▶</button>
+    <div class="milestone-actions">
+      <button class="milestone-close" id="milestoneClose" type="button">Keep going! ▶</button>
+      <button class="milestone-done" id="milestoneDone" type="button">All Done! 👋</button>
+    </div>
+  </div>
+</div>
+
+<!-- PARENTAL GATE OVERLAY -->
+<div id="parentGateOverlay" role="dialog" aria-modal="true" aria-labelledby="parentGateTitle" aria-hidden="true">
+  <div class="parent-gate-card">
+    <div id="parentGateTitle" class="parent-gate-title">🔒 Grown-Ups Only</div>
+    <div class="parent-gate-copy">Solve this quick problem to open settings:</div>
+    <div class="parent-gate-row">
+      <span id="parentGatePrompt" class="parent-gate-prompt">6 × 7 = ?</span>
+      <input id="parentGateInput" class="parent-gate-input" type="number" inputmode="numeric" autocomplete="off" aria-label="Answer" />
+    </div>
+    <div id="parentGateFeedback" class="parent-gate-feedback" aria-live="polite"></div>
+    <div class="parent-gate-actions">
+      <button id="parentGateClose" class="parent-gate-btn cancel" type="button">Close</button>
+      <button id="parentGateSubmit" class="parent-gate-btn submit" type="button">Unlock</button>
+    </div>
   </div>
 </div>
 
@@ -1385,6 +1538,14 @@ transition: all 0.2s; cursor: pointer; border: none;
             🔄 Back to ZERO
           </button>
         </div>
+      </div>
+
+      <div class="field">
+        <label class="field-label">About InfinifyShop (Grown-Ups)</label>
+        <a id="parentAdvLink" href="https://www.facebook.com/Infinifyshop"
+           target="_blank" rel="noopener noreferrer" class="parent-adv-link">
+          Visit InfinifyShop on Facebook
+        </a>
       </div>
 
     </div>
@@ -2569,11 +2730,14 @@ function checkMilestone(n) {
   const numEl   = document.getElementById('milestoneNum');
   const msgEl   = document.getElementById('milestoneMsg');
   const closeEl = document.getElementById('milestoneClose');
+  const doneEl  = document.getElementById('milestoneDone');
 
   numEl.textContent  = n;
   numEl.style.color  = m.color;
   msgEl.textContent  = m.msg;
+  closeEl.textContent = 'Keep going! ▶';
   closeEl.style.background = m.color;
+  if (doneEl) doneEl.style.display = '';
 
   overlay.classList.add('show');
 
@@ -2581,14 +2745,31 @@ function checkMilestone(n) {
     setTimeout(() => speak(m.msg.replace(/[^a-z0-9 !]/gi,''), 0.8), 300);
   }
 
-  function closeMilestone() {
-    overlay.classList.remove('show');
+  let autoTimer = null;
+  function cleanupListeners() {
+    if (autoTimer) { clearTimeout(autoTimer); autoTimer = null; }
     closeEl.removeEventListener('click', closeMilestone);
+    if (doneEl) doneEl.removeEventListener('click', showAllDoneState);
     overlay.removeEventListener('click', closeMilestone);
   }
+  function closeMilestone() {
+    overlay.classList.remove('show');
+    cleanupListeners();
+  }
+  function showAllDoneState(ev) {
+    if (ev && ev.stopPropagation) ev.stopPropagation();
+    if (autoTimer) { clearTimeout(autoTimer); autoTimer = null; }
+    overlay.removeEventListener('click', closeMilestone);
+    numEl.textContent = '🌈';
+    numEl.style.color = '#7b3fe4';
+    msgEl.textContent = 'All Done! Great counting today! See you next time!';
+    closeEl.textContent = 'Back to Play';
+    if (doneEl) doneEl.style.display = 'none';
+  }
   closeEl.addEventListener('click', closeMilestone);
+  if (doneEl) doneEl.addEventListener('click', showAllDoneState);
   setTimeout(() => overlay.addEventListener('click', closeMilestone), 600);
-  setTimeout(closeMilestone, 6000);
+  autoTimer = setTimeout(closeMilestone, 6000);
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -3095,11 +3276,67 @@ go(current);
 const settingsBtn = document.getElementById('settingsBtn');
 const quizBtn = document.getElementById('quizBtn');
 
-if (settingsBtn) {
-  settingsBtn.addEventListener('click', () => {
+const parentGateOverlay  = document.getElementById('parentGateOverlay');
+const parentGatePrompt   = document.getElementById('parentGatePrompt');
+const parentGateInput    = document.getElementById('parentGateInput');
+const parentGateFeedback = document.getElementById('parentGateFeedback');
+const parentGateClose    = document.getElementById('parentGateClose');
+const parentGateSubmit   = document.getElementById('parentGateSubmit');
+let parentGateAnswer = 42;
+
+function generateParentGate() {
+  const a = 4 + Math.floor(Math.random() * 6);
+  const b = 4 + Math.floor(Math.random() * 6);
+  parentGateAnswer = a * b;
+  if (parentGatePrompt) parentGatePrompt.textContent = `${a} × ${b} = ?`;
+  if (parentGateInput) parentGateInput.value = '';
+  if (parentGateFeedback) parentGateFeedback.textContent = '';
+}
+
+function closeParentGate() {
+  if (!parentGateOverlay) return;
+  parentGateOverlay.classList.remove('open');
+  parentGateOverlay.setAttribute('aria-hidden', 'true');
+}
+
+function openParentGate() {
+  if (!parentGateOverlay) {
     syncSettingsUI();
     openModal('settings');
+    return;
+  }
+  generateParentGate();
+  parentGateOverlay.classList.add('open');
+  parentGateOverlay.setAttribute('aria-hidden', 'false');
+  setTimeout(() => { if (parentGateInput) parentGateInput.focus(); }, 50);
+}
+
+if (parentGateClose) parentGateClose.addEventListener('click', closeParentGate);
+if (parentGateSubmit) {
+  parentGateSubmit.addEventListener('click', () => {
+    const val = Number((parentGateInput ? parentGateInput.value : '').trim());
+    if (Number.isFinite(val) && val === parentGateAnswer) {
+      closeParentGate();
+      syncSettingsUI();
+      openModal('settings');
+    } else {
+      generateParentGate();
+      if (parentGateFeedback) parentGateFeedback.textContent = 'Not quite—try the new one!';
+      if (parentGateInput) parentGateInput.focus();
+    }
   });
+}
+if (parentGateInput) {
+  parentGateInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      if (parentGateSubmit) parentGateSubmit.click();
+    }
+  });
+}
+
+if (settingsBtn) {
+  settingsBtn.addEventListener('click', openParentGate);
 }
 // Reset to ZERO (K2-friendly)
 const resetZeroBtn = document.getElementById('resetZeroBtn');
