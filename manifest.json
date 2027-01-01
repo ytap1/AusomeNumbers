@@ -1,6 +1,6 @@
 {
-  "name": "Number World",
-  "short_name": "Number World",
+  "name": "Ausome Numbers",
+  "short_name": "AusomeNumbers",
   "description": "Free, sensory-friendly counting app for children. Tap numbers, hear them spoken, and count along — works offline!",
   "start_url": "./",
   "scope": "./",
